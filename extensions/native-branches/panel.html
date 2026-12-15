@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Ramos do mapa</title>
+<style>
+body {font:15px/1.5 system-ui;color:#15194b;margin:20px}
+button,select {font:inherit;padding:8px;border:1px solid #adb4cc;border-radius:6px;background:white;color:inherit}
+button {cursor:pointer}
+label {display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere;padding:12px 0;border-top:1px solid #ddd}
+#save {background:#3545db;color:white;width:100%}
+button:disabled {opacity:.5;cursor:default}
+</style>
+<h2>Ramos do mapa</h2>
+<p>Selecione apenas a ideia central no quadro. Escolha o lado de cada ramo. Os sub-ramos acompanham o ramo principal.</p>
+<button id="load">Ler seleção</button>
+<p role="status"></p>
+<div id="branches"></div>
+<button id="save" disabled>Aplicar alterações</button>
+<script src="https://miro.com/app/static/sdk/v2/miro.js"></script>
+<script type="module" src="panel.mjs"></script>
+</html>

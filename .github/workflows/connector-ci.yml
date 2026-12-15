@@ -1,0 +1,63 @@
+name: Connector compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [jc]
+  schedule:
+    - cron: '17 11 * * 1'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Trial merge of latest upstream release
+        if: github.event_name == 'schedule'
+        run: |
+          set -eu
+          repo=olgasafonova/miro-mcp-server
+          tag=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | jq -er '.tag_name')
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          echo "Checking $tag" >> "$GITHUB_STEP_SUMMARY"
+          git fetch --no-tags "https://github.com/$repo.git" "refs/tags/$tag"
+          git -c user.name=CI -c user.email=ci@localhost merge --no-commit --no-ff FETCH_HEAD
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./...
+      - run: CGO_ENABLED=0 go build -o "$RUNNER_TEMP/miro" .
+      - run: timeout 30 python3 scripts/check-attachments.py "$RUNNER_TEMP/miro"
+      - run: docker build -t miro-checked .
+      - name: Export validated image
+        if: github.event_name != 'schedule'
+        run: docker save miro-checked | gzip > "$RUNNER_TEMP/miro.tar.gz"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'schedule'
+        with:
+          name: miro-image
+          path: ${{ runner.temp }}/miro.tar.gz
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/jc'
+    permissions:
+      packages: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: miro-image
+      - run: |
+          set -eu
+          docker load -i miro.tar.gz
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:jc-$GITHUB_SHA"
+          docker tag miro-checked "$image"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          echo "$image" >> "$GITHUB_STEP_SUMMARY"

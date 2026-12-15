@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Mindmap branch side**: `miro_create_mindmap_node` accepts `direction` (`start` = left, `end` = right) for direct children of the root, and create/get/list return the `direction` Miro reports. Miro documents the field on reads only, so a create whose side was not applied says so in its message.
+
 ## [1.25.1] - 2026-11-14
 
 ### Fixed

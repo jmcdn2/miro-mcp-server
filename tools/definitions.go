@@ -87,6 +87,7 @@ var AllTools = slices.Concat(
 	compositeTools,
 	groupTools,
 	boardMemberTools,
+	mindmapOutlineTools,
 	mindmapTools,
 	codeWidgetTools,
 	commentTools,

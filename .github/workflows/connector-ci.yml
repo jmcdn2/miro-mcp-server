@@ -32,6 +32,7 @@ jobs:
           go-version-file: go.mod
           cache: false
       - run: go test ./...
+      - run: node --test mindmapapp/static/mindmap.test.mjs
       - run: CGO_ENABLED=0 go build -o "$RUNNER_TEMP/miro" .
       - run: timeout 30 python3 scripts/check-attachments.py "$RUNNER_TEMP/miro"
       - run: docker build -t miro-checked .

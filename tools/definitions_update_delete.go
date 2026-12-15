@@ -137,6 +137,7 @@ RETURNS: Confirmation with deleted item ID.`,
 		Category:   "update",
 		Idempotent: true,
 		Description: `Update a connector's style (straight/elbowed/curved), caps, caption, or color.
+For horizontal branches use start_snap_to=left and end_snap_to=right when the target is to the left. Reverse for targets to the right. Only for standalone connectors.
 
 USE WHEN: "change connector style", "update arrow caption", "restyle this line"
 

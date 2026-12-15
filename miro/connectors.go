@@ -141,7 +141,7 @@ func formatTimestamp(t time.Time) string {
 
 // buildCreateConnectorBody assembles the request body for a connector
 // create call, applying the default shape and end cap.
-func buildCreateConnectorBody(args CreateConnectorArgs) map[string]interface{} {
+func buildCreateConnectorBody(args CreateConnectorArgs) (map[string]interface{}, error) {
 	style := args.Style
 	if style == "" {
 		style = "elbowed"
@@ -173,7 +173,14 @@ func buildCreateConnectorBody(args CreateConnectorArgs) map[string]interface{} {
 			{"content": args.Caption},
 		}
 	}
-	return reqBody
+
+	if err := applyAttachment(reqBody, "startItem", args.StartSnapTo, args.StartPosition); err != nil {
+		return nil, err
+	}
+	if err := applyAttachment(reqBody, "endItem", args.EndSnapTo, args.EndPosition); err != nil {
+		return nil, err
+	}
+	return reqBody, nil
 }
 
 // CreateConnector creates a connector between two items.
@@ -185,7 +192,10 @@ func (c *Client) CreateConnector(ctx context.Context, args CreateConnectorArgs) 
 		return CreateConnectorResult{}, fmt.Errorf("start_item_id and end_item_id are required")
 	}
 
-	reqBody := buildCreateConnectorBody(args)
+	reqBody, err := buildCreateConnectorBody(args)
+	if err != nil {
+		return CreateConnectorResult{}, err
+	}
 	respBody, err := c.request(ctx, http.MethodPost, "/boards/"+args.BoardID+"/connectors", reqBody)
 	if err != nil {
 		return CreateConnectorResult{}, err
@@ -210,6 +220,13 @@ func (c *Client) CreateConnector(ctx context.Context, args CreateConnectorArgs) 
 // update call; an empty map means no updatable field was supplied.
 func buildUpdateConnectorBody(args UpdateConnectorArgs) (map[string]interface{}, error) {
 	reqBody := make(map[string]interface{})
+	if err := applyAttachment(reqBody, "startItem", args.StartSnapTo, args.StartPosition); err != nil {
+		return nil, err
+	}
+	if err := applyAttachment(reqBody, "endItem", args.EndSnapTo, args.EndPosition); err != nil {
+		return nil, err
+	}
+
 	if args.Style != "" {
 		reqBody["shape"] = args.Style
 	}

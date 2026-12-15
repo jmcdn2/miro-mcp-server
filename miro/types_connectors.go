@@ -62,13 +62,17 @@ type GetConnectorResult struct {
 
 // CreateConnectorArgs contains parameters for creating a connector.
 type CreateConnectorArgs struct {
-	BoardID     string `json:"board_id" jsonschema:"Board ID"`
-	StartItemID string `json:"start_item_id" jsonschema:"ID of the item to connect from"`
-	EndItemID   string `json:"end_item_id" jsonschema:"ID of the item to connect to"`
-	Style       string `json:"style,omitempty" jsonschema:"Connector style: straight, elbowed, curved (default elbowed)"`
-	StartCap    string `json:"start_cap,omitempty" jsonschema:"Start arrow: none, arrow, filled_arrow, diamond, etc."`
-	EndCap      string `json:"end_cap,omitempty" jsonschema:"End arrow: none, arrow, filled_arrow, diamond, etc."`
-	Caption     string `json:"caption,omitempty" jsonschema:"Text label on the connector"`
+	StartSnapTo   string           `json:"start_snap_to,omitempty" jsonschema:"Origin edge: auto left right top bottom. Excludes start_position."`
+	EndSnapTo     string           `json:"end_snap_to,omitempty" jsonschema:"Destination edge: auto left right top bottom. Excludes end_position."`
+	StartPosition *ConnectorAnchor `json:"start_position,omitempty" jsonschema:"Origin x and y percentage strings from 0% to 100%. Excludes start_snap_to."`
+	EndPosition   *ConnectorAnchor `json:"end_position,omitempty" jsonschema:"Destination x and y percentage strings from 0% to 100%. Excludes end_snap_to."`
+	BoardID       string           `json:"board_id" jsonschema:"Board ID"`
+	StartItemID   string           `json:"start_item_id" jsonschema:"ID of the item to connect from"`
+	EndItemID     string           `json:"end_item_id" jsonschema:"ID of the item to connect to"`
+	Style         string           `json:"style,omitempty" jsonschema:"Connector style: straight, elbowed, curved (default elbowed)"`
+	StartCap      string           `json:"start_cap,omitempty" jsonschema:"Start arrow: none, arrow, filled_arrow, diamond, etc."`
+	EndCap        string           `json:"end_cap,omitempty" jsonschema:"End arrow: none, arrow, filled_arrow, diamond, etc."`
+	Caption       string           `json:"caption,omitempty" jsonschema:"Text label on the connector"`
 }
 
 // CreateConnectorResult contains the created connector.
@@ -84,13 +88,17 @@ type CreateConnectorResult struct {
 
 // UpdateConnectorArgs contains parameters for updating a connector.
 type UpdateConnectorArgs struct {
-	BoardID     string `json:"board_id" jsonschema:"Board ID"`
-	ConnectorID string `json:"connector_id" jsonschema:"ID of the connector to update"`
-	Style       string `json:"style,omitempty" jsonschema:"Connector style: straight, elbowed, curved"`
-	StartCap    string `json:"start_cap,omitempty" jsonschema:"Start arrow: none, arrow, filled_arrow, diamond, etc."`
-	EndCap      string `json:"end_cap,omitempty" jsonschema:"End arrow: none, arrow, filled_arrow, diamond, etc."`
-	Caption     string `json:"caption,omitempty" jsonschema:"Text label on the connector"`
-	Color       string `json:"color,omitempty" jsonschema:"Connector line color: 6-char hex like #1a1a1a or named (red, orange, yellow, green, blue, purple, pink, gray, white, black)"`
+	StartSnapTo   string           `json:"start_snap_to,omitempty" jsonschema:"Origin edge: auto left right top bottom. Excludes start_position."`
+	EndSnapTo     string           `json:"end_snap_to,omitempty" jsonschema:"Destination edge: auto left right top bottom. Excludes end_position."`
+	StartPosition *ConnectorAnchor `json:"start_position,omitempty" jsonschema:"Origin x and y percentage strings from 0% to 100%. Excludes start_snap_to."`
+	EndPosition   *ConnectorAnchor `json:"end_position,omitempty" jsonschema:"Destination x and y percentage strings from 0% to 100%. Excludes end_snap_to."`
+	BoardID       string           `json:"board_id" jsonschema:"Board ID"`
+	ConnectorID   string           `json:"connector_id" jsonschema:"ID of the connector to update"`
+	Style         string           `json:"style,omitempty" jsonschema:"Connector style: straight, elbowed, curved"`
+	StartCap      string           `json:"start_cap,omitempty" jsonschema:"Start arrow: none, arrow, filled_arrow, diamond, etc."`
+	EndCap        string           `json:"end_cap,omitempty" jsonschema:"End arrow: none, arrow, filled_arrow, diamond, etc."`
+	Caption       string           `json:"caption,omitempty" jsonschema:"Text label on the connector"`
+	Color         string           `json:"color,omitempty" jsonschema:"Connector line color: 6-char hex like #1a1a1a or named (red, orange, yellow, green, blue, purple, pink, gray, white, black)"`
 }
 
 // UpdateConnectorResult confirms connector update.

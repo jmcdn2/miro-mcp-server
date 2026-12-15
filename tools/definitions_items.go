@@ -66,6 +66,7 @@ RETURNS: Item ID, content, and view link.`,
 		Title:    "Create Connector",
 		Category: "create",
 		Description: `Create a connector line between two items. Styles: straight, elbowed (default), curved. Caps: none, arrow, stealth, diamond, filled_diamond, oval, filled_oval, triangle, filled_triangle.
+For horizontal branches use start_snap_to=left and end_snap_to=right when the target is to the left. Reverse for targets to the right. Only for standalone connectors.
 
 USE WHEN: "connect these items", "draw a line from A to B", "link items together", "add an arrow"
 

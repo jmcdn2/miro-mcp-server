@@ -27,8 +27,6 @@ type CreateMindmapNodeArgs struct {
 	NodeView string  `json:"node_view,omitempty" jsonschema:"Node style: text (default). Other values may be rejected by the API."`
 	X        float64 `json:"x,omitempty" jsonschema:"X position. Required for root nodes. For child nodes, supply x/y to override the API's default placement-on-top-of-parent and avoid overlap when creating multiple siblings."`
 	Y        float64 `json:"y,omitempty" jsonschema:"Y position. Required for root nodes. For child nodes, supply x/y to override the API's default placement."`
-
-	Direction string `json:"direction,omitempty" jsonschema:"Side of the root for a direct child of the root: 'start' (left, or top in vertical layout) or 'end' (right, or bottom). Omit for Miro's default. Deeper nodes inherit the side of their branch."`
 }
 
 // CreateMindmapNodeResult contains the created mindmap node.
@@ -37,9 +35,7 @@ type CreateMindmapNodeResult struct {
 	ItemURL  string `json:"item_url,omitempty"`
 	Content  string `json:"content"`
 	ParentID string `json:"parent_id,omitempty"`
-	// Direction is the side Miro reports, not the one requested.
-	Direction string `json:"direction,omitempty"`
-	Message   string `json:"message"`
+	Message  string `json:"message"`
 }
 
 // =============================================================================
@@ -58,7 +54,6 @@ type GetMindmapNodeResult struct {
 	Content    string   `json:"content"`
 	NodeView   string   `json:"node_view,omitempty"`
 	IsRoot     bool     `json:"is_root"`
-	Direction  string   `json:"direction,omitempty"`
 	ParentID   string   `json:"parent_id,omitempty"`
 	ChildIDs   []string `json:"child_ids,omitempty"`
 	X          float64  `json:"x"`
@@ -85,8 +80,6 @@ type MindmapNodeSummary struct {
 	Content  string `json:"content"`
 	IsRoot   bool   `json:"is_root"`
 	ParentID string `json:"parent_id,omitempty"`
-
-	Direction string `json:"direction,omitempty"`
 }
 
 // ListMindmapNodesResult contains the list of mindmap nodes.

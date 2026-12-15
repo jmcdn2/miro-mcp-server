@@ -242,6 +242,7 @@ func (h *HandlerRegistry) structureHandlers() map[string]func(*mcp.Server, *mcp.
 		"UpdateGroup":   makeHandler(h, h.client.UpdateGroup),
 		"DeleteGroup":   makeHandler(h, h.client.DeleteGroup),
 
+		"CreateMindmap":     makeHandler(h, miro.CreateMindmapWith(h.client)),
 		"CreateMindmapNode": makeHandler(h, h.client.CreateMindmapNode),
 		"GetMindmapNode":    makeHandler(h, h.client.GetMindmapNode),
 		"ListMindmapNodes":  makeHandler(h, h.client.ListMindmapNodes),

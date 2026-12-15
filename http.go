@@ -16,6 +16,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/olgasafonova/mcp-servercard-go/servercard"
+	"github.com/olgasafonova/miro-mcp-server/mindmapapp"
 	"github.com/olgasafonova/miro-mcp-server/miro"
 )
 
@@ -117,6 +118,7 @@ func buildHTTPMux(opts httpServerOpts) *http.ServeMux {
 	}
 
 	mux.Handle("/metrics", metricsHandler)
+	mux.Handle(mindmapapp.Path, mindmapapp.Handler())
 	mux.Handle("/", mcpRootHandler)
 
 	return mux

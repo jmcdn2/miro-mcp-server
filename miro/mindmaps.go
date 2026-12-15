@@ -29,26 +29,7 @@ func validateCreateMindmapNodeArgs(args CreateMindmapNodeArgs) error {
 	if args.Content == "" {
 		return fmt.Errorf("content is required")
 	}
-	if err := validateMindmapDirection(args); err != nil {
-		return err
-	}
 	return ValidateContent(args.Content)
-}
-
-// validateMindmapDirection accepts the two sides Miro defines. A root has no
-// side, so direction needs a parent.
-func validateMindmapDirection(args CreateMindmapNodeArgs) error {
-	switch args.Direction {
-	case "":
-		return nil
-	case "start", "end":
-		if args.ParentID == "" {
-			return fmt.Errorf("direction requires parent_id: a root node has no side")
-		}
-		return nil
-	default:
-		return fmt.Errorf("invalid direction %q: use 'start' (left/top) or 'end' (right/bottom)", args.Direction)
-	}
 }
 
 // buildCreateMindmapNodeBody assembles the request body with the nested
@@ -66,13 +47,11 @@ func buildCreateMindmapNodeBody(args CreateMindmapNodeArgs) map[string]interface
 		nodeView["type"] = args.NodeView
 	}
 
-	data := map[string]interface{}{"nodeView": nodeView}
-	// Miro documents direction on reads only; CreateMindmapNode checks the
-	// response to tell whether it was applied.
-	if args.Direction != "" {
-		data["direction"] = args.Direction
+	reqBody := map[string]interface{}{
+		"data": map[string]interface{}{
+			"nodeView": nodeView,
+		},
 	}
-	reqBody := map[string]interface{}{"data": data}
 
 	// Parent is sent for child nodes; root nodes have no parent.
 	if args.ParentID != "" {
@@ -107,7 +86,21 @@ func (c *Client) CreateMindmapNode(ctx context.Context, args CreateMindmapNodeAr
 		return CreateMindmapNodeResult{}, err
 	}
 
-	var node mindmapNodeResponse
+	var node struct {
+		ID   string `json:"id"`
+		Data struct {
+			IsRoot   bool `json:"isRoot"`
+			NodeView struct {
+				Type string `json:"type"`
+				Data struct {
+					Content string `json:"content"`
+				} `json:"data"`
+			} `json:"nodeView"`
+		} `json:"data"`
+		Parent *struct {
+			ID string `json:"id"`
+		} `json:"parent"`
+	}
 	if err := json.Unmarshal(respBody, &node); err != nil {
 		return CreateMindmapNodeResult{}, fmt.Errorf("failed to parse response: %w", err)
 	}
@@ -119,14 +112,10 @@ func (c *Client) CreateMindmapNode(ctx context.Context, args CreateMindmapNodeAr
 	}
 
 	result := CreateMindmapNodeResult{
-		ID:        node.ID,
-		ItemURL:   BuildItemURL(args.BoardID, node.ID),
-		Content:   content,
-		Direction: node.Data.Direction,
-		Message:   fmt.Sprintf("Created mindmap node '%s'", truncateMindmap(args.Content, 30)),
-	}
-	if args.Direction != "" && args.Direction != node.Data.Direction {
-		result.Message += fmt.Sprintf(". WARNING: requested direction '%s' but Miro reported '%s'", args.Direction, node.Data.Direction)
+		ID:      node.ID,
+		ItemURL: BuildItemURL(args.BoardID, node.ID),
+		Content: content,
+		Message: fmt.Sprintf("Created mindmap node '%s'", truncateMindmap(args.Content, 30)),
 	}
 	if node.Parent != nil {
 		result.ParentID = node.Parent.ID
@@ -175,9 +164,8 @@ type mindmapNodeResponse struct {
 		Y float64 `json:"y"`
 	} `json:"position"`
 	Data struct {
-		IsRoot    bool   `json:"isRoot"`
-		Direction string `json:"direction"`
-		NodeView  struct {
+		IsRoot   bool `json:"isRoot"`
+		NodeView struct {
 			Type string `json:"type"`
 			Data struct {
 				Content string `json:"content"`
@@ -201,7 +189,6 @@ func mindmapNodeDetails(node mindmapNodeResponse) GetMindmapNodeResult {
 		Content:    node.Data.NodeView.Data.Content,
 		NodeView:   node.Data.NodeView.Type,
 		IsRoot:     node.Data.IsRoot,
-		Direction:  node.Data.Direction,
 		CreatedAt:  node.CreatedAt,
 		ModifiedAt: node.ModifiedAt,
 		Message:    fmt.Sprintf("Retrieved mindmap node '%s'", truncateMindmap(node.Data.NodeView.Data.Content, 30)),
@@ -274,10 +261,9 @@ func parseMindmapNodeSummaries(entries []json.RawMessage) []MindmapNodeSummary {
 		}
 
 		summary := MindmapNodeSummary{
-			ID:        node.ID,
-			Content:   node.Data.NodeView.Data.Content,
-			IsRoot:    node.Data.IsRoot,
-			Direction: node.Data.Direction,
+			ID:      node.ID,
+			Content: node.Data.NodeView.Data.Content,
+			IsRoot:  node.Data.IsRoot,
 		}
 		if node.Parent != nil {
 			summary.ParentID = node.Parent.ID
